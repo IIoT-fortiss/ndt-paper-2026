@@ -1,7 +1,9 @@
 # NDT-paper-2026
 
 Replication package for:
-**"Design and Initial Characterisation of a Network Digital Twin for a Wi-Fi IIoT Testbed Using Containerlab"**
+**"Building a Low-cost Network Digital Twin for the IoT-Edge-Cloud Continuum Using Open-Source"**
+
+Arxiv pre-print: 
 
 Erasmus+ Research Internship 2026 — fortiss GmbH, Munich  
 Student: Josevany do Amaral | Advisor: Rute Sofia

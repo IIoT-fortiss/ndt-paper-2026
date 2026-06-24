@@ -1,9 +1,29 @@
 #!/bin/bash
 
+# Copyright (c) 2026 fortiss GmbH
+# 
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+# 
+#     http://www.apache.org/licenses/LICENSE-2.0
+# 
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# 
+# SPDX-License-Identifier: Apache-2.0
+# 
+# Contributors:
+#     Josevany do Amaral
+
 # Ficheiro local no teu host onde vamos guardar a base de dados CSV
-FICHEIRO="/home/demondt/NDT-RS/results_ndt.csv"
+FICHEIRO="$(cd "$(dirname "$0")/.." && pwd)/datasets/results_ndt.csv"
 TARGET_IP="10.0.32.13"
 NODE_SOURCE="clab-iiot-ndt-wifi-pi-w2"
+PROM_DIR="/var/lib/node_exporter/textfile_colector"
 
 # Se o ficheiro não existir, cria o cabeçalho das colunas
 if [ ! -f "$FICHEIRO" ]; then
@@ -54,10 +74,10 @@ for i in $(seq 1 10); do
     echo "$DATE_NOW,$TIME_NOW,$EXEC_ID,Throughput_TCP_Mbps,$THR_TCP" >> "$FICHEIRO"
 
     # 4. EXPORTAR MÉTRICAS (Força Root com '-u 0' e usa 'sh' para escrever o ficheiro .prom)
-    PROM_FILE="/var/lib/node_exporter/textfile_colector/ndt.prom"
+    PROM_FILE="${PROM_DIR}/ndt.prom"
 
     docker exec -u 0 "$NODE_SOURCE" sh -c "
-        mkdir -p /var/lib/node_exporter/textfile_colector
+        mkdir -p ${PROM_DIR}
         echo 'ndt_latency_raw_ms $last_latency' > $PROM_FILE
         echo 'ndt_throughput_udp_mbps $THR_UDP' >> $PROM_FILE
         echo 'ndt_jitter_ms $JITTER' >> $PROM_FILE
