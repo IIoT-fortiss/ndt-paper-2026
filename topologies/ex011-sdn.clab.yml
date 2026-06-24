@@ -1,0 +1,51 @@
+name: sdn-lab
+
+mgmt:
+  network: clab-mgmt
+  ipv4-subnet: 172.100.100.0/24
+
+topology:
+  nodes:
+    # Brain
+    controller:
+      kind: linux
+      image: onosproject/onos:2.7-latest
+      mgmt-ipv4: 172.100.100.10
+      ports:
+        - "8181:8181" # UI Interface (Browser)
+        - "8101:8101"
+        - "6653:6653" # OpenFlow
+
+    switch1:
+      kind: linux
+      image: ubuntu:22.04
+      binds:
+        - /lib/modules:/lib/modules:ro
+      exec:
+        - apt-get update -qq
+        - apt-get install -y -qq openvswitch-switch iproute2
+        - /usr/share/openvswitch/scripts/ovs-ctl start
+        - ovs-vsctl --may-exist add-br br0
+        - ovs-vsctl set-controller br0 tcp:172.100.100.10:6653
+        - ovs-vsctl set bridge br0 protocols=OpenFlow13
+        - ovs-vsctl --may-exist add-port br0 eth1
+        - ovs-vsctl --may-exist add-port br0 eth2
+        - ip link set br0 up
+
+    pc1:
+      kind: linux
+      image: nicolaka/netshoot
+      exec:
+        - ip addr add 192.168.1.1/24 dev eth1
+        - ip link set eth1 up
+
+    pc2:
+      kind: linux
+      image: nicolaka/netshoot
+      exec:
+        - ip addr add 192.168.1.2/24 dev eth1
+        - ip link set eth1 up
+
+  links:
+    - endpoints: ["pc1:eth1", "switch1:eth1"]
+    - endpoints: ["pc2:eth1", "switch1:eth2"]

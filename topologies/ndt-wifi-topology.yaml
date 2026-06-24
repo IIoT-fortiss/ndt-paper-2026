@@ -1,0 +1,97 @@
+name: iiot-ndt-wifi
+ 
+# NOTE: eth0 is reserved by Containerlab for management (172.20.20.0/24).
+#       All custom links and IPs use eth1 (10.0.32.0/24).
+#       Ports 9201-9206 avoid conflicts with clab-lab-baseline (9101-9151).
+#
+# Route fix: the last exec line adds a host route for the Prometheus machine
+# (10.0.32.28) via eth0. Without it, scrape responses go via eth1 (virtual
+# bridge) and never reach the physical network.
+ 
+topology:
+ 
+  defaults:
+    kind: linux
+ 
+  nodes:
+ 
+    ap:
+      image: alpine:3.19
+      exec:
+        - ip link add br0 type bridge
+        - ip link set eth1 master br0
+        - ip link set eth2 master br0
+        - ip link set eth3 master br0
+        - ip link set eth4 master br0
+        - ip link set eth5 master br0
+        - ip link set eth6 master br0
+        - ip link set eth1 up
+        - ip link set eth2 up
+        - ip link set eth3 up
+        - ip link set eth4 up
+        - ip link set eth5 up
+        - ip link set eth6 up
+        - ip link set br0 up
+        - ip addr add 10.0.32.1/24 dev br0
+ 
+    pi-w0:
+      image: prom/node-exporter:v1.8.1
+      ports:
+        - "9201:9100"
+      exec:
+        - ip addr add 10.0.32.10/24 dev eth1
+        - ip link set eth1 up
+        - sh -c "ip route add 10.0.32.28/32 via $(ip route | awk '/default/{print $3}') dev eth0"
+ 
+    pi-w1:
+      image: prom/node-exporter:v1.8.1
+      ports:
+        - "9202:9100"
+      exec:
+        - ip addr add 10.0.32.11/24 dev eth1
+        - ip link set eth1 up
+        - sh -c "ip route add 10.0.32.28/32 via $(ip route | awk '/default/{print $3}') dev eth0"
+ 
+    pi-w2:
+      image: prom/node-exporter:v1.8.1
+      ports:
+        - "9203:9100"
+      exec:
+        - ip addr add 10.0.32.12/24 dev eth1
+        - ip link set eth1 up
+        - sh -c "ip route add 10.0.32.28/32 via $(ip route | awk '/default/{print $3}') dev eth0"
+ 
+    pi-w3:
+      image: prom/node-exporter:v1.8.1
+      ports:
+        - "9204:9100"
+      exec:
+        - ip addr add 10.0.32.13/24 dev eth1
+        - ip link set eth1 up
+        - sh -c "ip route add 10.0.32.28/32 via $(ip route | awk '/default/{print $3}') dev eth0"
+ 
+    pi-w4:
+      image: prom/node-exporter:v1.8.1
+      ports:
+        - "9205:9100"
+      exec:
+        - ip addr add 10.0.32.14/24 dev eth1
+        - ip link set eth1 up
+        - sh -c "ip route add 10.0.32.28/32 via $(ip route | awk '/default/{print $3}') dev eth0"
+ 
+    pi-w5:
+      image: prom/node-exporter:v1.8.1
+      ports:
+        - "9206:9100"
+      exec:
+        - ip addr add 10.0.32.15/24 dev eth1
+        - ip link set eth1 up
+        - sh -c "ip route add 10.0.32.28/32 via $(ip route | awk '/default/{print $3}') dev eth0"
+ 
+  links:
+    - endpoints: ["ap:eth1", "pi-w0:eth1"]
+    - endpoints: ["ap:eth2", "pi-w1:eth1"]
+    - endpoints: ["ap:eth3", "pi-w2:eth1"]
+    - endpoints: ["ap:eth4", "pi-w3:eth1"]
+    - endpoints: ["ap:eth5", "pi-w4:eth1"]
+    - endpoints: ["ap:eth6", "pi-w5:eth1"]
